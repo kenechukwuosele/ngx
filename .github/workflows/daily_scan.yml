@@ -1,0 +1,30 @@
+name: Daily Market Scan
+
+on:
+  schedule:
+    # Runs at 20:00 UTC (which is 9:00 PM Nigeria time / 4:00 PM NY time)
+    - cron: '15 21 * * 1-5'
+  workflow_dispatch: # Allows you to click a "Run Now" button manually
+
+jobs:
+  run-scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.13.3'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run Scan
+        env:
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
+          EMAIL_RECEIVER: ${{ secrets.EMAIL_RECEIVER }}
+        run: python stock.py
